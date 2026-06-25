@@ -26,9 +26,9 @@ Note: submodules whose artifact must be deployed on Maven Central must activate 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>17</maven.compiler.release>
-    <io.hotmoka.patricia.version>1.12.3</io.hotmoka.patricia.version>
+    <io.hotmoka.patricia.version>1.12.4</io.hotmoka.patricia.version>
     <io.hotmoka.testing.version>1.4.1</io.hotmoka.testing.version>
-    <io.hotmoka.crypto.version>1.5.5</io.hotmoka.crypto.version>
+    <io.hotmoka.crypto.version>1.5.6</io.hotmoka.crypto.version>
     <io.hotmoka.marshalling.version>1.4.8</io.hotmoka.marshalling.version>
     <io.hotmoka.annotations.version>1.4.1</io.hotmoka.annotations.version>
   </properties>
@@ -94,19 +94,19 @@ Note: submodules whose artifact must be deployed on Maven Central must activate 
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter-engine</artifactId>
-      <version>5.9.2</version>
+      <version>6.1.0</version>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
-      <version>5.9.2</version>
+      <version>6.1.0</version>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.mockito</groupId>
       <artifactId>mockito-core</artifactId>
-      <version>5.3.0</version>
+      <version>5.23.0</version>
       <scope>test</scope>
     </dependency>
     <dependency>

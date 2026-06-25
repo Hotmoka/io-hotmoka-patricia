@@ -179,6 +179,7 @@ public abstract class AbstractPatriciaTrieImpl<Key, Value, T extends AbstractPat
 	/**
 	 * Internal get operation that works at the byte level. The key is already hashed.
 	 * 
+	 * @param <V> the type of the values of the trie
 	 * @param key the hashed key
 	 * @param bytesToValue the unmarshaller for the value bound to the key
 	 * @return the value bound to the key, if any
@@ -200,6 +201,7 @@ public abstract class AbstractPatriciaTrieImpl<Key, Value, T extends AbstractPat
 	 * Internal put operation that works at the byte level. The key
 	 * is already hashed and the value is already marshalled.
 	 * 
+	 * @param <V> the type of the values of the trie
 	 * @param key the hashed key
 	 * @param value the value
 	 * @param valueToBytes the marshaller of the value
