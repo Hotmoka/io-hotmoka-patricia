@@ -747,7 +747,8 @@ public abstract class AbstractPatriciaTrieImpl<Key, Value, T extends AbstractPat
 		private final byte[] sharedNibbles;
 
 		/**
-		 * The hash of the next node, the only child of this node.
+		 * The hash of the next node, the only child of this node. It can be proved by
+		 * induction that this is always a reference to a Branch node.
 		 */
 		private final byte[] next;
 
@@ -758,7 +759,8 @@ public abstract class AbstractPatriciaTrieImpl<Key, Value, T extends AbstractPat
 		 *                      Each byte uses only its least significant 4 bits (a nibble).
 		 *                      It 4 most significant bits are constantly set to 0.
 		 *                      This array is never empty
-		 * @param next the hash of the next node, the only child of the extension node
+		 * @param next the hash of the next node, the only child of the extension node; this will always be
+		 *             a Branch node
 		 * @param count the number of pointers leading into the node
 		 */
 		private Extension(byte[] sharedNibbles, byte[] next, int count) {
@@ -781,11 +783,13 @@ public abstract class AbstractPatriciaTrieImpl<Key, Value, T extends AbstractPat
 
 		@Override
 		protected AbstractNode withIncrementedReferenceCounter() {
+			// next is unchanged below: by induction, it is a Branch node
 			return new Extension(sharedNibbles, next, count + 1);
 		}
 
 		@Override
 		protected AbstractNode withDecrementedReferenceCounter() {
+			// next is unchanged below: by induction, it is a Branch node
 			return new Extension(sharedNibbles, next, count - 1);
 		}
 
@@ -817,10 +821,17 @@ public abstract class AbstractPatriciaTrieImpl<Key, Value, T extends AbstractPat
 			int lengthOfDistinctPortion = sharedNibbles.length - lengthOfSharedPortion;
 
 			if (lengthOfDistinctPortion == 0) {
+				// by induction, next refers to a Branch node and oldNext is that Branch node
 				AbstractNode oldNext = getNodeFromExistingHash(next, sharedNibbles.length + cursor);
+				// Branch.put() yields a Branch node newNext
 				AbstractNode newNext = oldNext.put(nibblesOfHashedKey, sharedNibbles.length + cursor, value); // we recur
-				// TODO: in theory, newNext could be an Extension and consequently it could be merged with sharedNibbles:
-				// but it could not see a case when this happens and consequently I do not dare to optimize this case
+				
+				// since newNext is a Branch node, we can exclude the possibility that it is an Extension node,
+				// in which case the two extensions could have been merged into one;
+				// this has been spotted by ChatGPT: "In the trie currently produced by this implementation,
+				// the case (Extension after Extension) appears unreachable under its canonical shape:
+				// an extension is normally created immediately above a branch, and Branch.put() returns
+				// another Branch, not an Extension"
 				return new Extension(sharedNibbles, hasherForNodes.hash(newNext), 0).putInStore(cursor);
 			}
 			else {
@@ -831,6 +842,7 @@ public abstract class AbstractPatriciaTrieImpl<Key, Value, T extends AbstractPat
 				byte selection1 = sharedNibbles[lengthOfSharedPortion];
 				byte selection2 = nibblesOfHashedKey[lengthOfSharedPortion + cursor];
 				var children = new byte[16][];
+				// next is unchanged below: by induction, it is a Branch node
 				byte[] hashOfChild1 = (sharedNibbles1.length == 0) ? next : hasherForNodes.hash(new Extension(sharedNibbles1, next, 0).putInStore(cursor + lengthOfSharedPortion + 1));
 				var child2 = new Leaf(keyEnd2, value, 0).putInStore(cursor + lengthOfSharedPortion + 1);
 				children[selection1] = hashOfChild1;
@@ -842,6 +854,7 @@ public abstract class AbstractPatriciaTrieImpl<Key, Value, T extends AbstractPat
 					// yield an extension node linked to a branch node with two alternatives
 					var sharedNibbles = new byte[lengthOfSharedPortion];
 					System.arraycopy(this.sharedNibbles, 0, sharedNibbles, 0, lengthOfSharedPortion);
+					// note that we are passing a a Branch node as next
 					return new Extension(sharedNibbles, hasherForNodes.hash(branch), 0).putInStore(cursor);
 				}
 				else
@@ -953,6 +966,7 @@ public abstract class AbstractPatriciaTrieImpl<Key, Value, T extends AbstractPat
 					// yield an extension node linked to a branch node with two alternative leaves
 					var sharedNibbles = new byte[lengthOfSharedPortion];
 					System.arraycopy(keyEnd, 0, sharedNibbles, 0, lengthOfSharedPortion);
+					// note that we are passing a Branch node as next below
 					return new Extension(sharedNibbles, hasherForNodes.hash(branch), 0).putInStore(cursor);
 				}
 				else
